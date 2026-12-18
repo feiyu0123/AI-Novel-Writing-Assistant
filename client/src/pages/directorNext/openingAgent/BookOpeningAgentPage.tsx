@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowUp, BookCopy, Brain, CheckCircle2, MessageSquarePlus, Sparkles, Square, X } from "lucide-react";
@@ -30,7 +31,7 @@ const REASONING_STORAGE_KEY = "director-book-opening-reasoning-enabled";
 function readSavedReasoningEnabled(): boolean {
   if (typeof window === "undefined") return true;
   try {
-    return window.localStorage.getItem(REASONING_STORAGE_KEY) !== "false";
+    return window.localStorage.getItem(platformKey(REASONING_STORAGE_KEY)) !== "false";
   } catch {
     return true;
   }
@@ -277,7 +278,7 @@ function BookOpeningSession({ sessionId }: { sessionId: string }) {
     setReasoningEnabled(prev => {
       const next = !prev;
       try {
-        window.localStorage.setItem(REASONING_STORAGE_KEY, String(next));
+        window.localStorage.setItem(platformKey(REASONING_STORAGE_KEY), String(next));
       } catch {
         // ignore storage failures
       }

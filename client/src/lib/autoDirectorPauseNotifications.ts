@@ -1,3 +1,4 @@
+import {platformKey} from "./platformSession.ts";
 import type { AutoDirectorFollowUpItem } from "@ai-novel/shared/types/autoDirectorFollowUp";
 import type { AutoDirectorFollowUpSection } from "@ai-novel/shared/types/autoDirectorValidation";
 
@@ -17,7 +18,7 @@ export type BrowserNotificationPermissionState = NotificationPermission | "unsup
 
 export function isAutoDirectorPauseNotificationEnabled(): boolean {
   try {
-    return window.localStorage.getItem(ENABLED_STORAGE_KEY) === "true";
+    return window.localStorage.getItem(platformKey(ENABLED_STORAGE_KEY)) === "true";
   } catch {
     return false;
   }
@@ -25,7 +26,7 @@ export function isAutoDirectorPauseNotificationEnabled(): boolean {
 
 export function setAutoDirectorPauseNotificationEnabled(enabled: boolean): void {
   try {
-    window.localStorage.setItem(ENABLED_STORAGE_KEY, String(enabled));
+    window.localStorage.setItem(platformKey(ENABLED_STORAGE_KEY), String(enabled));
   } catch {
     // Ignore storage failures; notification permission still gates actual delivery.
   }
@@ -58,7 +59,7 @@ export function isAutoDirectorPauseNotificationItem(item: AutoDirectorFollowUpIt
 
 export function getStoredAutoDirectorPauseActionableIds(): string[] {
   try {
-    const raw = window.localStorage.getItem(ACTIONABLE_IDS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(platformKey(ACTIONABLE_IDS_STORAGE_KEY));
     const parsed: unknown = raw ? JSON.parse(raw) : [];
     return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
   } catch {
@@ -68,7 +69,7 @@ export function getStoredAutoDirectorPauseActionableIds(): string[] {
 
 export function setStoredAutoDirectorPauseActionableIds(ids: string[]): void {
   try {
-    window.localStorage.setItem(ACTIONABLE_IDS_STORAGE_KEY, JSON.stringify(ids));
+    window.localStorage.setItem(platformKey(ACTIONABLE_IDS_STORAGE_KEY), JSON.stringify(ids));
   } catch {
     // Best-effort duplicate suppression only.
   }

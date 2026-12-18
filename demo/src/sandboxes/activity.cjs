@@ -23,13 +23,19 @@ const active = [
   ["OutlineFeedbackRun", "status IN ('pending','running')"],
 ];
 
-const activeQuery = "SELECT " + active.map(([table, condition]) =>
-  'EXISTS (SELECT 1 FROM "' + table + '" WHERE ' + condition + ")").join(" OR ") + " AS busy";
+function query(conditions) { return "SELECT " + conditions.map(([table, condition]) =>
+  'EXISTS (SELECT 1 FROM "' + table + '" WHERE ' + condition + ")").join(" OR ") + " AS busy"; }
+const activeQuery = query(active);
+// Disabled RAG can retain queued rows for later activation. No worker can run them yet.
+const workspaceQueries = [false,true].map(rag => query([
+  ...active.filter(([table]) => rag || table !== "RagIndexJob"),
+  ["ManuscriptImportSession", "status IN ('processing','splitting','analyzing','importing','running')"],
+]));
 
-function hasDurableWork(databasePath) {
+function hasDurableWork(databasePath, {workspaceRag} = {}) {
   const db = new DatabaseSync(databasePath, { readOnly: true });
   try {
-    return db.prepare(activeQuery).get().busy === 1;
+    return db.prepare(workspaceRag === undefined ? activeQuery : workspaceQueries[Number(workspaceRag)]).get().busy === 1;
   } finally {
     db.close();
   }

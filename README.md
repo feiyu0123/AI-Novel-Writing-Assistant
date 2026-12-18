@@ -44,14 +44,14 @@
 
 ## 最新更新
 
-### 2026-12-13 · v0.9.4
+### 2026-12-18 · 源码开发版
 
-#### 修复
+#### 新增
 
-- 修复「AI 对话开书」在模型生成较长的参考承接方案、故事定位、核心设定或快捷回复选项时，因收尾校验超长导致整轮失败、方案丢失且反复重试持续消耗额度的问题：方案合并与保存前会按字段上限平滑收束并正常展示结果，同时引导参考承接方案保持简练。
-- 修复「AI 对话开书」单轮失败时仅显示笼统提示且在页面上重复显示两次的问题：真实失败原因会清晰记录并直接展示在当前轮次中，方便快速定位并调整重试。
+- 团队可部署独立创作工作区。每个账号分别保存作品、手稿、图片和创作偏好，作者可在管理员开放的模型中切换。
+- 管理员可创建和停用账号、重置密码、统一配置模型密钥和任务默认模型，并查看各账号的模型用量。
 
-[查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看已发布的桌面安装包](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
+[团队部署指南](platform/README.md) · [查看完整更新历史](docs/releases/release-notes.md) · [角色功能开发计划](docs/plans/character-system-upgrade-plan.md) · [查看已发布的桌面安装包](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest)
 
 正式桌面版以 GitHub Release 的 **v0.9.4** 五平台安装包为准。新包发布前，可从 [GitHub Releases](https://github.com/ExplosiveCoderflome/AI-Novel-Writing-Assistant/releases/latest) 下载当前正式版。`v0.9.3`、`v0.9.2`、`v0.9.1`、`v0.9.0`、`v0.8.14`、`v0.8.13`、`v0.8.12`、`v0.8.11`、`v0.8.10`、`v0.8.9`、`v0.8.8`、`v0.8.7` 和 `v0.8.6` 均提供完整五平台安装包，`v0.8.5` 亦为完整五平台，`v0.8.4` 缺 Windows 包，`v0.8.3` 标签曾推送但打包失败、无安装包，`v0.8.2` 附注标签也不对应可下载版本。功能与致谢见[完整更新历史](docs/releases/release-notes.md)。开发版功能需要在源码环境中验证。
 

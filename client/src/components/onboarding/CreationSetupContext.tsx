@@ -1,3 +1,5 @@
+import {platformKey} from "@/lib/platformSession";
+import {platformUser} from "@/lib/platformSession";
 import {
   createContext,
   useCallback,
@@ -79,6 +81,7 @@ function RegularCreationSetupProvider({ children }: { children: ReactNode }) {
   const openModelSettings = useCallback(() => {
     setDialogOpen(false);
     setForceConfiguration(false);
+    if (platformUser) {window.location.assign("/settings");return;}
     setModelSettingsOpen(true);
   }, []);
 
@@ -104,13 +107,13 @@ function RegularCreationSetupProvider({ children }: { children: ReactNode }) {
     }
     setAutomaticPromptChecked(true);
     if (readyForCreation) {
-      window.localStorage.removeItem(DISMISSED_STORAGE_KEY);
+      window.localStorage.removeItem(platformKey(DISMISSED_STORAGE_KEY));
       return;
     }
     if (shouldOpenAutomaticSetupPrompt({
       statusResolved: statusQuery.isSuccess,
       readyForCreation,
-      dismissed: window.localStorage.getItem(DISMISSED_STORAGE_KEY) === "true",
+      dismissed: window.localStorage.getItem(platformKey(DISMISSED_STORAGE_KEY)) === "true",
       modelSettingsOpen,
     })) {
       setForceConfiguration(false);
@@ -133,7 +136,7 @@ function RegularCreationSetupProvider({ children }: { children: ReactNode }) {
   const handleOpenChange = (open: boolean) => {
     setDialogOpen(open);
     if (!open && !readyForCreation) {
-      window.localStorage.setItem(DISMISSED_STORAGE_KEY, "true");
+      window.localStorage.setItem(platformKey(DISMISSED_STORAGE_KEY), "true");
     }
     if (!open) {
       setForceConfiguration(false);
@@ -160,7 +163,8 @@ function RegularCreationSetupProvider({ children }: { children: ReactNode }) {
     <CreationSetupContext.Provider value={value}>
       {children}
       <ModelSettingsDialog open={modelSettingsOpen} onOpenChange={setModelSettingsOpen} />
-      {dialogOpen && <QuickSetupDialog
+      {platformUser && dialogOpen && <div role="alert" className="fixed bottom-6 right-6 z-50 rounded-lg border bg-card p-4">请联系管理员开放创作模型。<button className="ml-3 underline" onClick={()=>setDialogOpen(false)}>关闭</button></div>}
+      {!platformUser && dialogOpen && <QuickSetupDialog
         open={dialogOpen}
         onOpenChange={handleOpenChange}
         status={statusQuery.data?.data ?? null}

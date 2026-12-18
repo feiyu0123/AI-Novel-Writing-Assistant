@@ -1,3 +1,4 @@
+import {platformUser} from "@/lib/platformSession";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -36,7 +37,7 @@ export default function AutoDirectorSettingsSection(props: {
 
   const autoDirectorChannelsQuery = useQuery({
     queryKey: queryKeys.settings.autoDirectorChannels,
-    queryFn: getAutoDirectorChannelSettings,
+    queryFn: getAutoDirectorChannelSettings, enabled: !platformUser,
   });
   const approvalPreferenceQuery = useQuery({
     queryKey: queryKeys.settings.autoDirectorApprovalPreferences,
@@ -165,7 +166,7 @@ export default function AutoDirectorSettingsSection(props: {
         onEnable={(payload) => savePendingReviewAutoPromotionMutation.mutate({ enabled: true, acknowledgedRisks: payload.acknowledgedRisks, confirmationText: payload.confirmationText })}
         onDisable={() => savePendingReviewAutoPromotionMutation.mutate({ enabled: false })}
       />
-      <AutoDirectorChannelSettingsCard
+      {!platformUser && <AutoDirectorChannelSettingsCard
         channelDraft={channelDraft}
         onBaseUrlChange={(value) => setAutoDirectorChannelDraft((prev) => ({ ...(prev ?? channelDraft), baseUrl: value }))}
         onPatchChannelDraft={patchChannelDraft}
@@ -176,7 +177,7 @@ export default function AutoDirectorSettingsSection(props: {
           wecom: { webhookUrl: channelDraft.wecom.webhookUrl.trim(), callbackToken: channelDraft.wecom.callbackToken.trim(), operatorMapJson: channelDraft.wecom.operatorMapJson.trim(), eventTypes: channelDraft.wecom.eventTypes },
         })}
         isSaving={saveAutoDirectorChannelsMutation.isPending}
-      />
+      />}
     </>;
   }
 }

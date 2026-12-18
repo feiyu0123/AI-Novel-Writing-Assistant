@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import UiText from "@/components/i18n/LocalizedText";
 import { i18n as uiI18n, localizeMessage, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
 import { WorkspaceColumns } from "@/components/layout/resizableWorkspace";
@@ -79,7 +80,7 @@ export default function CreativeHubPage() {
     if (typeof window === "undefined") {
       return true;
     }
-    return window.localStorage.getItem(RUNTIME_DETAILS_COLLAPSED_STORAGE_KEY) !== "expanded";
+    return window.localStorage.getItem(platformKey(RUNTIME_DETAILS_COLLAPSED_STORAGE_KEY)) !== "expanded";
   });
 
   const initialBindings = useMemo(
@@ -246,7 +247,7 @@ export default function CreativeHubPage() {
       return;
     }
     window.localStorage.setItem(
-      RUNTIME_DETAILS_COLLAPSED_STORAGE_KEY,
+      platformKey(RUNTIME_DETAILS_COLLAPSED_STORAGE_KEY),
       defaultRuntimeDetailsCollapsed ? "collapsed" : "expanded",
     );
   }, [defaultRuntimeDetailsCollapsed]);

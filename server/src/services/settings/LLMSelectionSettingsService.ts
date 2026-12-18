@@ -1,3 +1,4 @@
+import {workspaceMode,catalog} from "../../platform/deployment/workspace";
 import type { LLMProvider } from "@ai-novel/shared/types/llm";
 import {demoModel, isDemoSandbox} from "../../platform/deployment/demo/config";
 import { prisma } from "../../db/prisma";
@@ -74,7 +75,11 @@ export async function getLLMSelectionSettings(): Promise<LLMSelectionSettings | 
   const record = await prisma.appSetting.findUnique({
     where: { key: LLM_SELECTION_SETTING_KEY },
   });
-  return record ? parseSelectionPayload(record.value) : null;
+  const selection=record ? parseSelectionPayload(record.value) : null;
+  if (!workspaceMode) return selection;
+  const {providers}=await catalog();
+  if (selection && providers.some(p=>p.provider===selection.provider && p.models.includes(selection.model))) return selection;
+  return providers.length ? {provider:providers[0].provider,model:providers[0].defaultModel,temperature:0.7} : null;
 }
 
 export async function saveLLMSelectionSettings(input: SaveLLMSelectionSettingsInput): Promise<LLMSelectionSettings> {

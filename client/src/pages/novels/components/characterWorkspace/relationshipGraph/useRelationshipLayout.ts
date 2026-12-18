@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { useMemo, useSyncExternalStore } from "react";
 import type { XYPosition } from "@xyflow/react";
 
@@ -24,7 +25,7 @@ function readPositions(key: string | null, fallback: Positions): Positions {
 }
 
 function openLayout(novelId: string | null, scope: string) {
-  const key = novelId ? `character-relationship-layout:v1:${encodeURIComponent(novelId)}:${scope}` : null;
+  const key = novelId ? platformKey(`character-relationship-layout:v1:${encodeURIComponent(novelId)}:${scope}`) : null;
   let positions = readPositions(key, empty);
   let localOnly = false;
   const listeners = new Set<() => void>();

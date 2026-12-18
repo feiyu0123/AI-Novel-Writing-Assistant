@@ -2,6 +2,8 @@
 // Copyright (C) 2026 ExplosiveCoderflome and contributors
 // Additional terms under AGPL-3.0 section 7 apply. See NOTICE.
 import "./platform/deployment/demo/environment";
+import {workspaceMode} from "./platform/deployment/workspace";
+import {workspaceRequestPolicy} from "./platform/deployment/workspace/http";
 import {isDemoReadOnly, isDemoSandbox, runtimeCapabilities, validateDemoEnvironment} from "./platform/deployment/demo/config";
 import {demoRequestPolicy} from "./platform/deployment/demo/http";
 import {startManuscriptWorker} from "./modules/novel/manuscript/application/ManuscriptTasks";
@@ -145,6 +147,7 @@ export function createApp() {
   app.use(express.json({ limit: jsonBodyLimit }));
 
   app.use("/api", authMiddleware);
+  if (workspaceMode) app.use("/api",workspaceRequestPolicy);
   if (isDemoSandbox()) app.use("/api", demoRequestPolicy);
   app.get("/api/runtime/capabilities", (_req, res) => {
     res.setHeader("Cache-Control", "no-store");
@@ -362,7 +365,7 @@ function scheduleLogRetentionCleanup(): void {
 
 function initializeBackgroundServices(): BackgroundServicesHandle {
   const demo = isDemoSandbox();
-  if (!demo) void feishuChannel.start().catch(() => console.warn("[feishu] channel settings could not be loaded."));
+  if (!demo && !workspaceMode) void feishuChannel.start().catch(() => console.warn("[feishu] channel settings could not be loaded."));
   const stopPayloadRetention = startInvocationPayloadRetention();
   const stopManuscriptWorker = demo ? undefined : startManuscriptWorker();
   if (!demo) void marketRadarService.recoverInterruptedRuns().catch((error) => {
@@ -464,7 +467,7 @@ export async function startServer(options?: ServerStartOptions): Promise<Started
   await ensureRuntimeDatabaseReady();
   if (!readOnly) await new TimelineFinalizationStore().markPreexistingRunningAsStale();
 
-  const ragCompatibilityReport = isDemoSandbox() ? null : await initializeRagSettingsCompatibility();
+  const ragCompatibilityReport = isDemoSandbox() || workspaceMode ? null : await initializeRagSettingsCompatibility();
   if (
     ragCompatibilityReport && (ragCompatibilityReport.importedSettingKeys.length > 0
     || ragCompatibilityReport.importedProviderRecords.length > 0)

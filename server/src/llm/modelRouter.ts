@@ -1,3 +1,4 @@
+import {workspaceMode,catalog} from "../platform/deployment/workspace";
 import {DEFAULT_MODEL_OUTPUT_TOKENS, type LLMProvider} from "@ai-novel/shared/types/llm";
 import type {
   ModelRouteRequestProtocol,
@@ -266,6 +267,17 @@ export async function resolveModel(
 ): Promise<ResolvedModel> {
   const normalizedTaskType = normalizeTaskType(taskType);
   const base = DEFAULT_ROUTES[normalizedTaskType] ?? DEFAULT_ROUTES.default;
+  if (workspaceMode) {
+    const {providers,modelRoutes}=await catalog();
+    const route=modelRoutes.find(item=>item.taskType===normalizedTaskType);
+    const target = userOverride?.provider ?? route?.provider;
+    const provider = target ? providers.find(p => p.provider === target) : providers[0];
+    if (!provider) throw Error("请联系管理员开放创作模型");
+    const model=userOverride?.model??(provider.provider===route?.provider?route.model:provider.defaultModel);
+    if (!provider.models.includes(model)) throw Error("该模型未开放");
+    return applyOverrides({...base,...route,provider:provider.provider,model,routeKey:normalizedTaskType,routeDegraded:false,
+      requestProtocol:provider.protocol,maxTokens:route?.maxTokens??undefined}, {temperature:userOverride?.temperature,maxTokens:userOverride?.maxTokens});
+  }
   if (isDemoSandbox()) return applyOverrides({...base, ...demoModel(), requestProtocol: "openai_compatible",
     routeKey: normalizedTaskType, routeDegraded: false}, {temperature: userOverride?.temperature, maxTokens: userOverride?.maxTokens});
 

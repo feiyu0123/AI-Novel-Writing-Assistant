@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { ExportPanel } from "./project/export/ExportPanel";
 import { i18n as uiI18n, useTranslation as useUiTranslation } from "@/i18n";
 import { useState } from "react";
@@ -51,11 +52,11 @@ export default function ComicProjectPage() {
   const [showStylePicker, setShowStylePicker] = useState(false);
   // 图片模型选择跨项目/跨刷新保留（用户通常长期用同一个图片模型）
   const [selectedProvider, setSelectedProvider] = useState<string>(() => {
-    try { return localStorage.getItem("comic.preferredImageProvider") ?? ""; } catch { return ""; }
+    try { return localStorage.getItem(platformKey("comic.preferredImageProvider")) ?? ""; } catch { return ""; }
   });
   const handleProviderChange = (value: string) => {
     setSelectedProvider(value);
-    try { localStorage.setItem("comic.preferredImageProvider", value); } catch { /* ignore */ }
+    try { localStorage.setItem(platformKey("comic.preferredImageProvider"), value); } catch { /* ignore */ }
   };
 
   const { data: project, isLoading } = useQuery({

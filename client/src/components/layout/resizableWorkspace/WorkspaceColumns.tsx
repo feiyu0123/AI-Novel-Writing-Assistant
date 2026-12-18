@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { useId, useLayoutEffect, useRef, type CSSProperties, type HTMLAttributes } from "react";
 import "./workspaceColumns.css";
 import { i18n, useTranslation, formatNumber } from "@/i18n";
@@ -60,8 +61,8 @@ function ColumnDivider({ side, column, layoutId, minCenter }: { side: Side; colu
   function save(handle: HTMLDivElement) {
     const value = handle.parentElement!.style.getPropertyValue(variable);
     try {
-      if (value) localStorage.setItem(key, value);
-      else localStorage.removeItem(key);
+      if (value) localStorage.setItem(platformKey(key), value);
+      else localStorage.removeItem(platformKey(key));
     } catch { /* The current layout still works when storage is unavailable. */ }
   }
 
@@ -69,7 +70,7 @@ function ColumnDivider({ side, column, layoutId, minCenter }: { side: Side; colu
     const handle = ref.current!;
     const grid = handle.parentElement!;
     try {
-      const saved = localStorage.getItem(key);
+      const saved = localStorage.getItem(platformKey(key));
       if (saved && /^\d+px$/.test(saved)) grid.style.setProperty(variable, saved);
     } catch { /* Start with the page default. */ }
     const panels = Array.from(grid.querySelectorAll<HTMLElement>(":scope > :not([data-column-divider])"));

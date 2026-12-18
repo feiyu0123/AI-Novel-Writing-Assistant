@@ -1,3 +1,4 @@
+import {platformUser} from "@/lib/platformSession";
 import { useLocation } from "react-router-dom";
 import { useRef, useState } from "react";
 import { SlidersHorizontal } from "lucide-react";
@@ -81,7 +82,10 @@ export default function Navbar(props: NavbarProps) {
         <LanguageSelect compact />
         {!demoSession ? (
           <>
-            <Button
+            {platformUser ? <>
+              {platformUser.role==="admin" && <a className="text-sm whitespace-nowrap" href="/platform-admin">平台管理</a>}
+              <a className="max-w-28 truncate text-sm" href="/settings">{platformUser.displayName}</a>
+            </> : <Button
               type="button"
               size="sm"
               variant="outline"
@@ -92,7 +96,7 @@ export default function Navbar(props: NavbarProps) {
             >
               <SlidersHorizontal className="h-4 w-4" />
               <span className="hidden xl:inline">{t("modelSettings")}</span>
-            </Button>
+            </Button>}
             <div className={useMobileAutoDirectorShell ? AUTO_DIRECTOR_MOBILE_CLASSES.navbarModelSelector : undefined}>
               <LLMSelector
                 compact

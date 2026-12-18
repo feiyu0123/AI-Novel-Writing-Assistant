@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { API_BASE_URL } from "@/lib/constants";
@@ -5,7 +6,7 @@ import type { DirectorGenerationSnapshot } from "@ai-novel/shared/types/director
 import { subscribeGenerationSnapshots } from "./subscription";
 
 function readPreference(novelId: string) {
-  try { return localStorage.getItem(`director-follow:${novelId}`) === "true"; } catch { return false; }
+  try { return localStorage.getItem(platformKey(`director-follow:${novelId}`)) === "true"; } catch { return false; }
 }
 
 export function useGenerationFollow(novelId: string, preview: boolean) {
@@ -43,7 +44,7 @@ export function useGenerationFollow(novelId: string, preview: boolean) {
     disconnected: enabled && disconnected,
     setEnabled(value: boolean) {
       setPreference({novelId, enabled: value});
-      try { localStorage.setItem(`director-follow:${novelId}`, String(value)); } catch { /* Session preference still works. */ }
+      try { localStorage.setItem(platformKey(`director-follow:${novelId}`), String(value)); } catch { /* Session preference still works. */ }
     },
   };
 }

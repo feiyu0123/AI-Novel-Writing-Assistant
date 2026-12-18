@@ -1,3 +1,4 @@
+import {resolveLogsRoot} from "../../runtime/appPaths";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
@@ -66,6 +67,10 @@ export interface NovelPromptTraceReport {
 }
 
 function resolveLlmLogDir(date: string): string {
+  if (process.env.AI_NOVEL_DEPLOYMENT === "workspace") {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error("日期无效");
+    return path.join(resolveLogsRoot(),date);
+  }
   return path.resolve(process.cwd(), "..", ".logs", date);
 }
 

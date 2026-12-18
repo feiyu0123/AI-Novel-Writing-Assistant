@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
 import type { NovelExportFormat } from "@ai-novel/shared/types/novelExport";
 import { useEffect, useMemo, useState } from "react";
@@ -65,7 +66,7 @@ export default function NovelList() {
   const [searchParams, setSearchParams] = useSearchParams();
   const queryClient = useQueryClient();
   const [exportNovel, setExportNovel] = useState<{ novelId: string; novelTitle: string } | null>(null);
-  const storedView = typeof window !== "undefined" ? window.localStorage.getItem("novel-list-view") : null;
+  const storedView = typeof window !== "undefined" ? window.localStorage.getItem(platformKey("novel-list-view")) : null;
   const initialView = searchParams.get("view") === "workbench" || searchParams.get("view") === "shelf"
     ? searchParams.get("view") as "shelf" | "workbench"
     : storedView === "workbench" ? "workbench" : "shelf";
@@ -245,7 +246,7 @@ export default function NovelList() {
 
   const handleViewChange = (nextView: "shelf" | "workbench") => {
     setView(nextView);
-    window.localStorage.setItem("novel-list-view", nextView);
+    window.localStorage.setItem(platformKey("novel-list-view"), nextView);
     setSearchParams((current) => {
       const next = new URLSearchParams(current);
       next.set("view", nextView);

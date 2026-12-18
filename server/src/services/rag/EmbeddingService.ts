@@ -1,3 +1,4 @@
+import {workspaceMode,connection} from "../../platform/deployment/workspace";
 import { prisma } from "../../db/prisma";
 import { modelFetch } from "../settings/modelProxy";
 import { ragConfig } from "../../config/rag";
@@ -119,6 +120,7 @@ export class EmbeddingService {
   }
 
   private async resolveApiKey(provider: LLMProvider): Promise<string | undefined> {
+    if (workspaceMode) return connection(provider).apiKey;
     try {
       const dbSecret = await prisma.aPIKey.findUnique({ where: { provider } });
       if (dbSecret?.isActive && dbSecret.key?.trim()) {
@@ -143,6 +145,7 @@ export class EmbeddingService {
   }
 
   private async resolveBaseUrl(provider: LLMProvider): Promise<string> {
+    if (workspaceMode) return connection(provider).baseURL;
     let dbBaseURL: string | undefined;
     try {
       const record = await prisma.aPIKey.findUnique({ where: { provider } });

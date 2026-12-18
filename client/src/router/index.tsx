@@ -1,3 +1,5 @@
+import {platformUser} from "@/lib/platformSession";
+import {AccountPage} from "@/pages/platformAdmin/Account";
 import { lazy } from "react";
 import type { RouteObject } from "react-router-dom";
 import { Navigate, useRoutes } from "react-router-dom";
@@ -53,6 +55,9 @@ const OutlineListPage = lazy(() => import("@/pages/outlines/OutlineListPage"));
 const OutlineWorkspacePage = lazy(() => import("@/pages/outlines/OutlineWorkspacePage"));
 const OutlineOpenBookPage = lazy(() => import("@/pages/outlines/openBook/OutlineOpenBookPage"));
 
+const PlatformAdmin = lazy(()=>import("@/pages/platformAdmin"));
+function Managed({children}:{children:React.ReactNode}) {return platformUser?<AccountPage/>:children;}
+function AdminRoute(){return platformUser?.role==="admin"?<PlatformAdmin/>:<Navigate to="/" replace/>;}
 const routes: RouteObject[] = [
   {
     path: "/",
@@ -97,13 +102,14 @@ const routes: RouteObject[] = [
       { path: "titles", element: <TitleStudioPage /> },
       { path: "prompt-workbench", element: <PromptWorkbenchPage /> },
       { path: "anti-ai-rules", element: <AntiAiRulesPage /> },
-      { path: "settings/model-routes", element: <ModelRoutesSettingsPage /> },
-      { path: "settings/models", element: <ModelsSettingsPage /> },
+      { path: "platform-admin", element: <AdminRoute/> },
+      { path: "settings/model-routes", element: <Managed><ModelRoutesSettingsPage /></Managed> },
+      { path: "settings/models", element: <Managed><ModelsSettingsPage /></Managed> },
       { path: "settings/director", element: <DirectorSettingsPage /> },
-      { path: "settings/knowledge", element: <KnowledgeSettingsPage /> },
-      { path: "settings/maintenance", element: <MaintenanceSettingsPage /> },
+      { path: "settings/knowledge", element: <Managed><KnowledgeSettingsPage /></Managed> },
+      { path: "settings/maintenance", element: <Managed><MaintenanceSettingsPage /></Managed> },
       { path: "settings/appearance", element: <AppearanceSettingsPage /> },
-      { path: "settings", element: <SettingsOverviewPage /> },
+      { path: "settings", element: <Managed><SettingsOverviewPage /></Managed> },
       { path: "worlds", element: <WorldList /> },
       {
         path: "worlds/generator",

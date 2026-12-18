@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,7 @@ const MIN_DRAWER_WIDTH = 420;
 function readSavedReasoningEnabled(): boolean {
   if (typeof window === "undefined") return true;
   try {
-    const raw = window.localStorage.getItem(REASONING_STORAGE_KEY);
+    const raw = window.localStorage.getItem(platformKey(REASONING_STORAGE_KEY));
     if (raw === "false") return false;
     return true;
   } catch {
@@ -52,7 +53,7 @@ function clampDrawerWidth(width: number): number {
 function readSavedDrawerWidth(): number {
   if (typeof window === "undefined") return DEFAULT_DRAWER_WIDTH;
   try {
-    const raw = window.localStorage.getItem(DRAWER_WIDTH_STORAGE_KEY);
+    const raw = window.localStorage.getItem(platformKey(DRAWER_WIDTH_STORAGE_KEY));
     const parsed = raw ? Number(raw) : NaN;
     return Number.isFinite(parsed) ? clampDrawerWidth(parsed) : DEFAULT_DRAWER_WIDTH;
   } catch {
@@ -343,7 +344,7 @@ export function BookEditAgentDrawer({
       document.body.style.userSelect = prevUserSelect;
       document.body.style.cursor = prevCursor;
       try {
-        window.localStorage.setItem(DRAWER_WIDTH_STORAGE_KEY, String(latestWidth));
+        window.localStorage.setItem(platformKey(DRAWER_WIDTH_STORAGE_KEY), String(latestWidth));
       } catch {
         // Ignore storage errors in private mode.
       }
@@ -361,7 +362,7 @@ export function BookEditAgentDrawer({
     const next = clampDrawerWidth(DEFAULT_DRAWER_WIDTH);
     setDrawerWidth(next);
     try {
-      window.localStorage.setItem(DRAWER_WIDTH_STORAGE_KEY, String(next));
+      window.localStorage.setItem(platformKey(DRAWER_WIDTH_STORAGE_KEY), String(next));
     } catch {
       // Ignore storage errors in private mode.
     }
@@ -381,7 +382,7 @@ export function BookEditAgentDrawer({
     setReasoningEnabled(prev => {
       const next = !prev;
       try {
-        window.localStorage.setItem(REASONING_STORAGE_KEY, String(next));
+        window.localStorage.setItem(platformKey(REASONING_STORAGE_KEY), String(next));
       } catch {
         // Ignore storage errors in private mode.
       }

@@ -1,3 +1,4 @@
+import {workspaceMode} from "../../platform/deployment/workspace";
 import { prisma } from "../../db/prisma";
 import { ragConfig, asEmbeddingProvider, type EmbeddingProvider } from "../../config/rag";
 import {
@@ -195,6 +196,7 @@ async function getDefaultSettings(): Promise<RagEmbeddingSettings> {
 }
 
 export async function getRagEmbeddingSettings(): Promise<RagEmbeddingSettings> {
+  if (workspaceMode) return getDefaultSettings();
   try {
     const records = await prisma.appSetting.findMany({
       where: {

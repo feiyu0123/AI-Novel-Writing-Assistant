@@ -1,3 +1,4 @@
+import {platformUser} from "@/lib/platformSession";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import type { LLMProvider } from "@ai-novel/shared/types/llm";
@@ -242,6 +243,7 @@ export default function LLMSelector({
       temperature: resolvedTemperature,
       maxTokens: resolvedMaxTokens,
     });
+    if (platformUser) return;
     latestProviderRefreshRef.current = typedProvider;
     void refreshProviderModelsMutation.mutateAsync(typedProvider).then((response) => {
       if (latestProviderRefreshRef.current !== typedProvider) {

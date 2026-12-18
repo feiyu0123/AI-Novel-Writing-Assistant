@@ -1,3 +1,4 @@
+import { platformUser } from "@/lib/platformSession";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -129,13 +130,13 @@ export default function KnowledgePage() {
   const ragSettingsQuery = useQuery({
     queryKey: queryKeys.settings.rag,
     queryFn: getRagSettings,
-    enabled: activeTab === "settings",
+    enabled: !platformUser && activeTab === "settings",
   });
 
   const ragEmbeddingModelsQuery = useQuery({
     queryKey: queryKeys.settings.ragEmbeddingModels(ragForm.embeddingProvider),
     queryFn: () => getRagEmbeddingModels(ragForm.embeddingProvider),
-    enabled: activeTab === "settings",
+    enabled: !platformUser && activeTab === "settings",
   });
 
   useEffect(() => {
@@ -602,7 +603,7 @@ export default function KnowledgePage() {
         </TabsContent>
 
         <TabsContent value="settings">
-          <KnowledgeEmbeddingSettingsCard
+          {platformUser ? <p className="p-4 text-muted-foreground">检索服务由平台管理员维护。如需调整模型，请联系管理员。</p> : <KnowledgeEmbeddingSettingsCard
             form={ragForm}
             setForm={setRagForm}
             providers={ragSettingsQuery.data?.data?.providers ?? []}
@@ -613,7 +614,7 @@ export default function KnowledgePage() {
             }}
             isSaving={saveRagMutation.isPending}
             onSave={handleSaveRagSettings}
-          />
+          />}
         </TabsContent>
       </Tabs>
 

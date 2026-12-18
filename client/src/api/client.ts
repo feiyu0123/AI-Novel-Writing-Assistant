@@ -1,3 +1,4 @@
+import {platformUser} from "@/lib/platformSession";
 import axios, { AxiosError } from "axios";
 import type { ApiResponse } from "@ai-novel/shared/types/api";
 import { API_BASE_URL, API_TIMEOUT_MS } from "@/lib/constants";
@@ -26,6 +27,7 @@ export const apiClient = axios.create({
   withCredentials: true,
 });
 apiClient.interceptors.request.use(config => {
+  if (platformUser) config.headers.set("X-Platform-User",platformUser.id);
   if (demoVisitorId()) config.headers.set("X-Demo-Visitor", demoVisitorId());
   return config;
 });
@@ -39,6 +41,7 @@ apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiResponse<unknown>>) => {
     const status = error.response?.status;
+    if (platformUser && (status===401 || error.response?.data?.code==="PLATFORM_SESSION_CHANGED")) window.location.reload();
     if (status === 409 && error.response?.data?.code === "DEMO_SESSION_CHANGED" && typeof window !== "undefined") window.location.reload();
     if (status === 401 && typeof window !== "undefined") window.dispatchEvent(new Event("ai-novel:access-required"));
     let source = error.response?.data as (ApiResponse<unknown> & {sourceRoute?: unknown; sourceActionLabel?: unknown}) | undefined;

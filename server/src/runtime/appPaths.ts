@@ -1,3 +1,4 @@
+import {workspaceMode} from "../platform/deployment/workspace";
 import os from "node:os";
 import path from "node:path";
 import {demoSandboxRoot, isDemoSandbox} from "../platform/deployment/demo/config";
@@ -49,21 +50,21 @@ export function resolveWorkspaceRoot(): string {
 }
 
 export function resolveDataRoot(): string {
-  if (isDemoSandbox()) return path.join(demoSandboxRoot(), "data");
+  if (workspaceMode || isDemoSandbox()) return path.join(workspaceMode ? process.env.AI_NOVEL_WORKSPACE_DIR! : demoSandboxRoot(), "data");
   return resolveAppRuntimeMode() === "desktop"
     ? path.join(resolveAppDataRoot(), "data")
     : resolveServerRoot();
 }
 
 export function resolveLogsRoot(): string {
-  if (isDemoSandbox()) return path.join(demoSandboxRoot(), "logs");
+  if (workspaceMode || isDemoSandbox()) return path.join(workspaceMode ? process.env.AI_NOVEL_WORKSPACE_DIR! : demoSandboxRoot(), "logs");
   return resolveAppRuntimeMode() === "desktop"
     ? path.join(resolveAppDataRoot(), "logs")
     : path.join(resolveWorkspaceRoot(), ".logs");
 }
 
 export function resolveGeneratedImagesRoot(): string {
-  if (isDemoSandbox()) return path.join(demoSandboxRoot(), "storage", "generated-images");
+  if (workspaceMode || isDemoSandbox()) return path.join(workspaceMode ? process.env.AI_NOVEL_WORKSPACE_DIR! : demoSandboxRoot(), "storage", "generated-images");
   return resolveAppRuntimeMode() === "desktop"
     ? path.join(resolveAppDataRoot(), "storage", "generated-images")
     : path.join(resolveServerRoot(), "storage", "generated-images");

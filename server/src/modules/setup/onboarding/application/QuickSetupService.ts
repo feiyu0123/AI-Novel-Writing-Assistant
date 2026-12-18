@@ -1,3 +1,4 @@
+import {workspaceMode,catalog} from "../../../../platform/deployment/workspace";
 import type {
   CompleteQuickSetupRequest,
   CompleteQuickSetupResult,
@@ -128,6 +129,15 @@ export async function getQuickSetupStatus(): Promise<QuickSetupStatus> {
       blockingReasons: ["生成新内容前，请在当前标签页连接你的模型。"],
       recommendedAction: "configure_provider",
     };
+  }
+  if (workspaceMode) {
+    const {providers}=await catalog();
+    const selected=await getLLMSelectionSettings();
+    return {readyForCreation:!!selected,selectedProvider:selected?.provider??null,selectedModel:selected?.model??null,
+      recommendedAction:"start_creating",providers:providers.map(p=>({id:p.provider,kind:"builtin" as const,name:p.displayName,
+      configured:true,active:true,requiresApiKey:false,currentModel:p.defaultModel,defaultModel:p.defaultModel,models:p.models,currentBaseURL:"",defaultBaseURL:""})),
+      routeCoverage:{configured:selected?MODEL_ROUTE_TASK_TYPES.length:0,total:MODEL_ROUTE_TASK_TYPES.length,missingTaskTypes:selected?[]:MODEL_ROUTE_TASK_TYPES},
+      blockingReasons:selected?[]:["请联系管理员开放创作模型"]};
   }
   if (isDemoSandbox()) {
     const {provider, model} = demoModel();

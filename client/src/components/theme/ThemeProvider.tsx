@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
@@ -30,7 +31,7 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 function readPreference(): ThemePreference {
   if (typeof window === "undefined") return DEFAULT_PREFERENCE;
   try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<ThemePreference> | null;
+    const value = JSON.parse(window.localStorage.getItem(platformKey(STORAGE_KEY)) ?? "null") as Partial<ThemePreference> | null;
     return {
       mode: value?.mode === "light" || value?.mode === "dark" || value?.mode === "system" ? value.mode : DEFAULT_PREFERENCE.mode,
       palette: value?.palette === "ink" || value?.palette === "paper" || value?.palette === "night" ? value.palette : DEFAULT_PREFERENCE.palette,
@@ -51,7 +52,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const resolvedMode = preference.mode === "system" ? systemMode : preference.mode;
 
   useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(preference));
+    window.localStorage.setItem(platformKey(STORAGE_KEY), JSON.stringify(preference));
   }, [preference]);
 
   useEffect(() => {

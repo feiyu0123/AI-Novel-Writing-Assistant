@@ -1,3 +1,4 @@
+import {PlatformGate} from "@/pages/platformAdmin/Account";
 import { i18n as uiI18n, useTranslation as useUiTranslation } from "@/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { API_BASE_URL, APP_RUNTIME } from "@/lib/constants";
@@ -15,6 +16,7 @@ import { preloadRouteForPath } from "@/router/preload";
 interface HealthProbeResult {
   reachable: boolean;
   demo: boolean;
+  platform?: boolean;
   accessAuthorized?: boolean;
 }
 
@@ -25,6 +27,7 @@ export default function AccessTokenGate({ children }: { children: ReactNode }) {
   const [token, setToken] = useState("");
   const [message, setMessage] = useState<UiFeedback | null>(null);
   const [busy, setBusy] = useState(false);
+  const [platform,setPlatform]=useState(false);
   const [demo, setDemo] = useState(false);
   const demoRef = useRef(false);
   const [demoSession, setDemoSession] = useState<DemoSession | null>(null);
@@ -48,6 +51,7 @@ export default function AccessTokenGate({ children }: { children: ReactNode }) {
         : undefined;
       return {
         reachable: true,
+        platform: !isDesktopRuntime && body?.platform===true,
         demo: !isDesktopRuntime && body?.demo === true,
         accessAuthorized,
       };
@@ -106,6 +110,7 @@ export default function AccessTokenGate({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     void probeHealth(controller.signal).then(async (probe) => {
       if (controller.signal.aborted) return;
+      if (probe.platform) {setPlatform(true);return;}
       if (probe.demo) {
         preloadRouteForPath("/novels");
         const handled = await enterDemo(false, controller.signal);
@@ -128,6 +133,7 @@ export default function AccessTokenGate({ children }: { children: ReactNode }) {
     window.addEventListener("ai-novel:access-required", requireAccess);
     return () => { controller.abort(); window.removeEventListener("ai-novel:access-required", requireAccess); };
   }, []);
+  if (platform) return <PlatformGate>{children}</PlatformGate>;
   if (state === "ready") return demoSession ? <DemoRuntime key={demoSession.visitorId} session={demoSession}>{children}</DemoRuntime> : children;
   if (state === "checking") {
     return (

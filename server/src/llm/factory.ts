@@ -1,3 +1,4 @@
+import {workspaceMode,connection,platformProvider} from "../platform/deployment/workspace";
 import { AppError } from "../middleware/errorHandler";
 import {demoModelConnection, demoPublicModelProfile, isDemoSandbox} from "../platform/deployment/demo/config";
 import { loadCapability } from "./compatibility";
@@ -202,7 +203,7 @@ export function setProviderSecretCache(provider: LLMProvider, secret: ProviderSe
 }
 
 async function resolveProviderSecret(provider: LLMProvider): Promise<ProviderSecret | undefined> {
-  const cached = providerSecrets.get(provider);
+  const cached = workspaceMode ? undefined : providerSecrets.get(provider);
   if (cached) {
     return cached;
   }
@@ -241,6 +242,9 @@ export async function resolveLLMClientOptions(
   const demo = isDemoSandbox() ? demoModelConnection() : null;
   const options: LLMOptions = { ...rawOptions, ...demo };
   if (demo) provider = demo.provider;
+  if (workspaceMode && !provider && !options.taskType && !options.fallbackProvider) {
+    provider = (await resolveModel("default")).provider;
+  }
   let resolvedProvider = provider ?? options.fallbackProvider ?? "deepseek";
   let resolvedModel = normalizeOptionalText(options.model);
   let resolvedTemperature: number | undefined = options.temperature;
@@ -285,6 +289,8 @@ export async function resolveLLMClientOptions(
     resolvedRouteDegraded = route.routeDegraded;
   }
 
+  const managed = workspaceMode ? await platformProvider(resolvedProvider,resolvedModel) : undefined;
+  if (managed) Object.assign(options,connection(resolvedProvider),{requestProtocol:managed.protocol});
   const dbSecret = demo ? undefined : await resolveProviderSecret(resolvedProvider);
   const providerName = isBuiltInProvider(resolvedProvider)
     ? PROVIDERS[resolvedProvider].name
@@ -318,7 +324,7 @@ export async function resolveLLMClientOptions(
   if (demo) {
     try { capabilityBaseURL = demoPublicModelProfile().baseURL; } catch { capabilityBaseURL = baseURL; }
   }
-  const capabilityProvider = demo ? resolveDemoCapabilityProvider(capabilityBaseURL, resolvedProvider) : resolvedProvider;
+  const capabilityProvider = demo ? resolveDemoCapabilityProvider(capabilityBaseURL, resolvedProvider) : managed?.capabilityProvider ?? resolvedProvider;
 
   const capability = await loadCapability({ provider: capabilityProvider, model, baseURL: capabilityBaseURL });
   const temperature = resolveModelTemperature(capabilityProvider, model, resolvedTemperature);
@@ -440,6 +446,7 @@ export function buildOpenAICompatibleDefaultHeaders(
 
 export function createLLMFromResolvedOptions(resolved: ResolvedLLMClientOptions): ChatOpenAI {
   if (isDemoSandbox()) resolved = {...resolved, ...demoModelConnection()};
+  if (workspaceMode) resolved = {...resolved,...connection(resolved.provider)};
   assertLlmExecutionConfiguration(resolved);
   const llm = resolved.requestProtocol === "anthropic"
     ? createAnthropicLLM({

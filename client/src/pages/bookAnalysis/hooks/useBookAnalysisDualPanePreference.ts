@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { useEffect, useState } from "react";
 import { useViewportSize } from "@/hooks/useViewportSize";
 
@@ -8,7 +9,7 @@ function readStoredPreference(): boolean {
   if (typeof window === "undefined") {
     return false;
   }
-  return window.localStorage.getItem(DUAL_PANE_STORAGE_KEY) === "true";
+  return window.localStorage.getItem(platformKey(DUAL_PANE_STORAGE_KEY)) === "true";
 }
 
 export function useBookAnalysisDualPanePreference() {
@@ -21,7 +22,7 @@ export function useBookAnalysisDualPanePreference() {
     if (typeof window === "undefined") {
       return;
     }
-    window.localStorage.setItem(DUAL_PANE_STORAGE_KEY, String(dualPaneRequested));
+    window.localStorage.setItem(platformKey(DUAL_PANE_STORAGE_KEY), String(dualPaneRequested));
   }, [dualPaneRequested]);
 
   return {

@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { getOutlineNodeTitle } from "./presentation/index";
 import UiText from "@/components/i18n/LocalizedText";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
@@ -46,17 +47,17 @@ function OutlineWorkspace({ id }: { id: string }) {
   const requestedNode = params.get("nodeId");
   const bookmarkKey = `outline-character-discussion:${id}`;
   const [lastDiscussion] = useState(() => {
-    try { return !requestedNode && !fromIdea && !feedbackLink ? window.localStorage.getItem(bookmarkKey) : null; }
+    try { return !requestedNode && !fromIdea && !feedbackLink ? window.localStorage.getItem(platformKey(bookmarkKey)) : null; }
     catch { return null; }
   });
   const [nodeId, setNodeId] = useState(requestedNode ?? (lastDiscussion === "story" ? null : lastDiscussion));
   function rememberDiscussion(node: string) {
-    try { window.localStorage.setItem(bookmarkKey, node); } catch { /* Direct links and server history still work. */ }
+    try { window.localStorage.setItem(platformKey(bookmarkKey), node); } catch { /* Direct links and server history still work. */ }
   }
   const [pane, setPane] = useState<Pane>(feedbackLink ? "assistant" : "editor");
   const inspectorKey = `outline-inspector-open:${id}`;
   const [inspectorOpen, setInspectorOpen] = useState(() => {
-    try { return feedbackLink || window.localStorage.getItem(inspectorKey) !== "false"; }
+    try { return feedbackLink || window.localStorage.getItem(platformKey(inspectorKey)) !== "false"; }
     catch { return true; }
   });
   const [inspector, setInspector] = useState<Inspector>(feedbackLink ? "feedback" : "suggestions");
@@ -116,7 +117,7 @@ function OutlineWorkspace({ id }: { id: string }) {
   const blockRevision = !!draft || writing;
   function setInspectorVisibility(open: boolean) {
     setInspectorOpen(open);
-    try { window.localStorage.setItem(inspectorKey, String(open)); } catch { /* Keep the in-memory preference. */ }
+    try { window.localStorage.setItem(platformKey(inspectorKey), String(open)); } catch { /* Keep the in-memory preference. */ }
   }
   function showInspector(tool: Inspector) {
     setInspector(tool);

@@ -1,3 +1,4 @@
+import {workspaceMode,connection} from "../../platform/deployment/workspace";
 import fs from "fs/promises";
 import path from "path";
 import { modelFetch } from "../settings/modelProxy";
@@ -55,6 +56,7 @@ function mapSizeToAspectRatio(size: string): string | undefined {
 }
 
 async function resolveProviderSecret(provider: LLMProvider): Promise<ProviderSecret> {
+    if (workspaceMode) return connection(provider);
   let savedApiKey: string | undefined;
   let savedBaseURL: string | undefined;
 
@@ -231,6 +233,10 @@ async function generateWithFileRef(
   baseURL: string,
   controller: AbortController,
 ): Promise<ImageProviderGenerateResult> {
+  if (workspaceMode) {
+    const relative=path.relative(process.env.AI_NOVEL_WORKSPACE_DIR!,await fs.realpath(refImagePath));
+    if (path.isAbsolute(relative)||relative.startsWith("..")) throw Error("参考图不在当前工作区");
+  }
   const fileBuffer = await fs.readFile(refImagePath);
   const mimeType = inferMimeType(refImagePath);
   const blob = new Blob([fileBuffer], { type: mimeType });

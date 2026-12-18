@@ -1,11 +1,13 @@
+import {platformUser} from "./platformSession.ts";
 let visitorNamespace = "";
 let installed = false;
 export function demoVisitorId() { return visitorNamespace; }
 export function demoScopedUrl(address: string) {
-  if (!visitorNamespace || typeof window === "undefined") return address;
+  if ((!visitorNamespace && !platformUser) || typeof window === "undefined") return address;
   const url = new URL(address, window.location.href);
   if (url.origin !== window.location.origin || !url.pathname.startsWith("/api/")) return address;
-  url.searchParams.set("demoVisitorId", visitorNamespace);
+  if (platformUser) url.searchParams.set("platformUserId",platformUser.id);
+  else url.searchParams.set("demoVisitorId", visitorNamespace);
   return url.href;
 }
 export function setDemoVisitorNamespace(id: string) {
@@ -32,5 +34,6 @@ export function setDemoVisitorNamespace(id: string) {
   };
 }
 export function scopedBrowserKey(key: string): string {
+  if (platformUser) return `platform:${platformUser.id}:${key}`;
   return visitorNamespace ? `demo:${visitorNamespace}:${key}` : key;
 }

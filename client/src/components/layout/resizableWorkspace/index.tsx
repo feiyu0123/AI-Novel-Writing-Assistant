@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { i18n as uiI18n, useTranslation as useUiTranslation, toUiText as uiTextValue } from "@/i18n";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Group, Panel, Separator, useDefaultLayout, useGroupRef } from "react-resizable-panels";
@@ -26,8 +27,8 @@ export function ResizableWorkspace({ id, label, left, right, defaultLeft, minLef
   const { defaultLayout, onLayoutChanged } = useDefaultLayout({
     id,
     storage: {
-      getItem: key => { try { return window.localStorage.getItem(key); } catch { return null; } },
-      setItem: (key, value) => { try { window.localStorage.setItem(key, value); } catch { /* Layout remains usable without storage. */ } },
+      getItem: key => { try { return window.localStorage.getItem(platformKey(key)); } catch { return null; } },
+      setItem: (key, value) => { try { window.localStorage.setItem(platformKey(key), value); } catch { /* Layout remains usable without storage. */ } },
     },
   });
   useEffect(() => {

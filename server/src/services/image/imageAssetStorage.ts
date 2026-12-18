@@ -228,6 +228,12 @@ export async function persistGeneratedImageAsset(input: PersistGeneratedImageInp
   };
 }
 
+function requireWorkspaceImage(file: string) {
+  if (process.env.AI_NOVEL_DEPLOYMENT !== "workspace") return;
+  const relative=path.relative(resolveGeneratedImagesRoot(), file);
+  if (!relative || relative.startsWith("..") || path.isAbsolute(relative)) throw new AppError("Image not found",404);
+}
+
 export async function resolveImageAssetFile(input: ImageAssetFileInput): Promise<ResolvedImageAssetFile> {
   const metadata = parseImageAssetMetadata(input.metadata);
   if (metadata.storageDriver === "s3" || (!metadata.localPath && metadata.storageKey)) {
@@ -249,6 +255,7 @@ export async function resolveImageAssetFile(input: ImageAssetFileInput): Promise
   }
 
   try {
+    requireWorkspaceImage(localPath);
     await fs.access(localPath);
   } catch {
     throw new AppError("Local image asset file was not found.", 404);
@@ -298,6 +305,7 @@ export async function removeLocalImageAssetFile(input: {
   }
 
   try {
+    requireWorkspaceImage(localPath);
     await fs.unlink(localPath);
   } catch (error) {
     const fsError = error as NodeJS.ErrnoException;

@@ -1,3 +1,4 @@
+import {platformUser} from "@/lib/platformSession";
 import type { ReactNode } from "react";
 import { BookOpenCheck, Bot, Database, MonitorCog, Palette, Route, SlidersHorizontal, type LucideIcon } from "lucide-react";
 import { NavLink } from "react-router-dom";
@@ -22,7 +23,7 @@ export function SettingsShell(props: { title: string; description: string; child
       <div className="grid gap-6 lg:grid-cols-[176px_minmax(0,1fr)]">
         <nav aria-label={t("navigation:settings")} className="min-w-0 lg:pt-2">
           <div className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-            {items.map(({ to, label, icon: Icon, end }) => (
+            {items.filter(item=>!platformUser||["overview","director","appearance"].includes(item.label)).map(({ to, label, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}

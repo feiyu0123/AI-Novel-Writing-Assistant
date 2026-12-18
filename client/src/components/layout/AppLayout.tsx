@@ -1,3 +1,4 @@
+import {platformKey} from "@/lib/platformSession";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { matchPath, Outlet, useLocation } from "react-router-dom";
 import AppRouteFallback from "./AppRouteFallback";
@@ -29,7 +30,7 @@ function readStoredBoolean(key: string): boolean {
     return false;
   }
   try {
-    return window.localStorage.getItem(key) === "true";
+    return window.localStorage.getItem(platformKey(key)) === "true";
   } catch {
     return false;
   }
@@ -81,7 +82,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, String(isSidebarCollapsed));
+      window.localStorage.setItem(platformKey(SIDEBAR_COLLAPSED_STORAGE_KEY), String(isSidebarCollapsed));
     } catch {
       // Ignore storage quota / privacy mode errors.
     }
@@ -89,7 +90,7 @@ export default function AppLayout() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem(WORKSPACE_RAIL_COLLAPSED_STORAGE_KEY, String(isWorkspaceRailCollapsed));
+      window.localStorage.setItem(platformKey(WORKSPACE_RAIL_COLLAPSED_STORAGE_KEY), String(isWorkspaceRailCollapsed));
     } catch {
       // Ignore storage quota / privacy mode errors.
     }

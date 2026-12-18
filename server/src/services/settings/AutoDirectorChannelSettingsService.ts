@@ -184,7 +184,7 @@ function buildSettingsFromEntries(entries: Map<string, string>): AutoDirectorCha
 }
 
 export async function getAutoDirectorChannelSettings(): Promise<AutoDirectorChannelSettings> {
-  if (isDemoSandbox()) {
+  if (isDemoSandbox() || process.env.AI_NOVEL_DEPLOYMENT === "workspace") {
     const off = {webhookUrl: "", callbackToken: "", operatorMapJson: "", eventTypes: []};
     return {baseUrl: "", dingtalk: off, wecom: {...off}, feishu: {enabled: false, appId: "", appSecret: "",
       receiveId: "", receiveIdType: "chat_id", domain: "feishu", operatorMapJson: "", eventTypes: []}};

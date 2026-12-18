@@ -28,6 +28,7 @@ Wiki 不记录单次提交改了什么，也不替代 release notes。它只记�
 
 ### Workflows
 
+- [团队工作区运行边界](./workflows/multi-user-workspace-platform.md)
 - [匿名 Demo 的访客沙盒与发布边界](./workflows/demo-sandbox-runtime.md)
 - [自动导演 Runtime 与恢复边界](./workflows/auto-director-runtime.md)
 - [角色姓名、曾用名与按章身份](./workflows/character-name-identity.md)

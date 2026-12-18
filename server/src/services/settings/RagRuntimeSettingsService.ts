@@ -1,3 +1,4 @@
+import {workspaceMode} from "../../platform/deployment/workspace";
 import {isDemoSandbox} from "../../platform/deployment/demo/config";
 import { ragConfig } from "../../config/rag";
 import { prisma } from "../../db/prisma";
@@ -161,6 +162,7 @@ async function getValueMap(): Promise<Map<string, string>> {
 }
 
 export async function getRagRuntimeSettings(): Promise<RagRuntimeSettings> {
+  if (workspaceMode) return getDefaultSettings();
   const defaults = getDefaultSettings();
   try {
     const valueMap = await getValueMap();
