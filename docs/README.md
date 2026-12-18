@@ -38,6 +38,7 @@
 - [Payoff Ledger 基础加固：第二阶段实施方案](./plans/payoff-ledger-foundation-phase-two.md)
 - [P0 基础安全闭环：幽灵承诺与重规划闸门](./plans/payoff-ledger-safety-phase-three.md)
 - [GitHub Issue 修改预期台账](./plans/github-issue-expectations.md)
+- [多用户独立工作区平台开发方案](./plans/multi-user-workspace-platform-plan.md)
 
 ### `docs/design`
 
